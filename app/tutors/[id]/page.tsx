@@ -77,7 +77,10 @@ const getTutor = cache(async (id: string): Promise<{ tutor: TutorDirectoryRow; u
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const found = await getTutor(params.id);
-  if (!found || found.unpublished) return { title: 'Tutor profile', robots: { index: false } };
+  // Calling notFound() here (metadata resolves before the page streams) makes the response a real
+  // 404; with loading.tsx present, a notFound() only inside the page would arrive as HTTP 200.
+  if (!found) notFound();
+  if (found.unpublished) return { title: 'Tutor profile', robots: { index: false } };
   const { tutor } = found;
   const subjects = tutor.subjects.slice(0, 3).join(', ');
   const place = tutor.city ? ` in ${tutor.city}` : '';
