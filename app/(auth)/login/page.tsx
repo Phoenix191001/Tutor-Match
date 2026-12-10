@@ -21,7 +21,9 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
-  const [banner, setBanner] = React.useState('');
+  const [banner, setBanner] = React.useState(
+    params.get('error') === 'link' ? 'That link has expired or was already used. Request a new one or log in.' : '',
+  );
 
   const {
     register,
