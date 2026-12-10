@@ -18,32 +18,14 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { applyServerError } from '@/components/auth/applyServerError';
 import { COUNTRIES, MAX_AVATAR_MB } from '@/lib/constants';
 import { api } from '@/lib/fetcher';
-import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/lib/types';
+import { AVATAR_TYPES, checkAvatarFile, uploadAvatar } from './avatarUpload';
 import {
   profileFormSchema,
   resetPasswordFormSchema,
   type ProfileFormInput,
   type ResetPasswordFormInput,
 } from '@/lib/validation/auth';
-
-const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-/** Center-crops and resizes an image to 512×512 WebP in the browser before upload. */
-async function toAvatarWebp(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Your browser cannot process images.');
-  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 512, 512);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
-  if (!blob) throw new Error('Could not process that image. Try a JPG or PNG.');
-  return blob;
-}
 
 function AvatarUploader({ profile }: { profile: Profile }) {
   const router = useRouter();
@@ -61,19 +43,11 @@ function AvatarUploader({ profile }: { profile: Profile }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!AVATAR_TYPES.includes(file.type)) return toast.error('Choose a JPG, PNG or WebP image.');
-    if (file.size > MAX_AVATAR_MB * 1024 * 1024) return toast.error(`Choose an image under ${MAX_AVATAR_MB} MB.`);
+    const problem = checkAvatarFile(file);
+    if (problem) return toast.error(problem);
     setBusy(true);
     try {
-      const blob = await toAvatarWebp(file);
-      const supabase = createClient();
-      const path = `${profile.id}/avatar.webp`;
-      const { error } = await supabase.storage
-        .from('avatars')
-        .upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '3600' });
-      if (error) throw new Error('Upload failed. Please try again.');
-      const { data } = supabase.storage.from('avatars').getPublicUrl(path);
-      await save(`${data.publicUrl}?v=${Date.now()}`); // cache-bust the replaced file
+      await save(await uploadAvatar(profile.id, file));
       toast.success('Photo updated');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload failed.');
