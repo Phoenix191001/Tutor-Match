@@ -60,8 +60,15 @@ export async function PUT(req: Request) {
     is_published: v.isPublished,
   };
 
-  // Completeness is computed from what is being saved, not what was there before.
-  if (v.isPublished) {
+  // Turning visibility ON requires 100% (computed from what is being saved). A profile that is
+  // already published may be edited without being hidden; turning it OFF is always allowed.
+  const { data: current, error: curErr } = await supabase
+    .from('tutor_profiles')
+    .select('is_published')
+    .eq('tutor_id', user.id)
+    .maybeSingle();
+  if (curErr) return dbError(curErr);
+  if (v.isPublished && !current?.is_published) {
     const { count: slots, error } = await supabase
       .from('availability_slots')
       .select('id', { count: 'exact', head: true })

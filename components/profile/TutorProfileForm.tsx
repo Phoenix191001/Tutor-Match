@@ -138,11 +138,9 @@ export function TutorProfileForm({
     slotsCount,
   );
   const canPublish = completeness.percent === 100;
-
-  // If edits make the profile incomplete, it cannot stay published.
-  React.useEffect(() => {
-    if (!canPublish && v.isPublished) setValue('isPublished', false, { shouldDirty: true });
-  }, [canPublish, v.isPublished, setValue]);
+  // Turning visibility ON needs 100%; turning it OFF is always allowed. A profile that is already
+  // live stays live while it is edited (with a warning) instead of being hidden silently.
+  const switchDisabled = !canPublish && !v.isPublished;
 
   async function onSubmit(values: Values) {
     try {
@@ -332,7 +330,9 @@ export function TutorProfileForm({
                 <p className="mt-1 text-sm text-muted">
                   {canPublish
                     ? 'Students can find and book you when this is on.'
-                    : `Your profile is ${completeness.percent}% complete. Still to do: ${completeness.missing.join(', ').toLowerCase()}.`}
+                    : v.isPublished
+                      ? `You are visible, but your profile is ${completeness.percent}% complete. Still to do: ${completeness.missing.join(', ').toLowerCase()}.`
+                      : `Your profile is ${completeness.percent}% complete. Still to do: ${completeness.missing.join(', ').toLowerCase()}.`}
                 </p>
                 {errors.isPublished?.message && (
                   <p role="alert" className="mt-1 text-xs text-danger">
@@ -343,7 +343,7 @@ export function TutorProfileForm({
               <Switch
                 id="isPublished"
                 checked={v.isPublished}
-                disabled={!canPublish}
+                disabled={switchDisabled}
                 onCheckedChange={(on) => setValue('isPublished', on, { shouldDirty: true })}
               />
             </div>
