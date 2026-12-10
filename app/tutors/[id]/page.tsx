@@ -77,8 +77,8 @@ const getTutor = cache(async (id: string): Promise<{ tutor: TutorDirectoryRow; u
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const found = await getTutor(params.id);
-  // Calling notFound() here (metadata resolves before the page streams) makes the response a real
-  // 404; with loading.tsx present, a notFound() only inside the page would arrive as HTTP 200.
+  // Missing/hidden tutor: show the not-found page. Next 14 marks it noindex; because loading.tsx
+  // streams the page early, the HTTP status itself stays 200 (known Next 14 behaviour).
   if (!found) notFound();
   if (found.unpublished) return { title: 'Tutor profile', robots: { index: false } };
   const { tutor } = found;
