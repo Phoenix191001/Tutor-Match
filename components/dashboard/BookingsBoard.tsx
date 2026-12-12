@@ -3,12 +3,13 @@
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CalendarClock, CalendarX2, History, Inbox, RefreshCw, Search } from 'lucide-react';
+import { CalendarClock, CalendarX2, Clock, GraduationCap, History, Inbox, RefreshCw, Search, Star, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { BookingCard, type BookingAction } from '@/components/dashboard/BookingCard';
+import { ReviewDialog } from '@/components/reviews/ReviewDialog';
 import { api, ApiError } from '@/lib/fetcher';
 import { bookingTab, type BookingView } from '@/lib/bookings';
 import type { Booking, BookingStatus } from '@/lib/types';
@@ -83,6 +84,31 @@ export function BookingsBoard({
     return g;
   }, [bookings, perspective, tabs]);
 
+  // Reviews (Feature 10): "Leave a review" on completed, unreviewed lessons (student view only).
+  const [reviewing, setReviewing] = React.useState<BookingView | null>(null);
+  const markReviewed = (id: string, rating: number) =>
+    setBookings((list) =>
+      list.map((x) => (x.id === id ? { ...x, has_review: true, review_rating: rating || x.review_rating } : x)),
+    );
+  const extraActions = (b: BookingView) => (
+    <>
+      {renderExtraActions?.(b)}
+      {perspective === 'student' && b.status === 'completed' && !b.has_review && (
+        <Button size="sm" variant="accent" onClick={() => setReviewing(b)} leftIcon={<Star className="h-4 w-4" />}>
+          Leave a review
+        </Button>
+      )}
+    </>
+  );
+
+  // "Your lesson history" summary for the Past tab, derived from the list.
+  const completed = bookings.filter((b) => b.status === 'completed');
+  const history = {
+    lessons: completed.length,
+    hours: Math.round((completed.reduce((m, b) => m + (Date.parse(b.ends_at) - Date.parse(b.starts_at)), 0) / 3_600_000) * 10) / 10,
+    tutors: new Set(completed.map((b) => b.tutor_id)).size,
+  };
+
   const accepted = bookings.filter((b) => b.status === 'accepted');
   const conflicts = (b: BookingView) => b.status === 'pending' && accepted.some((a) => a.id !== b.id && overlaps(a, b));
 
@@ -139,6 +165,26 @@ export function BookingsBoard({
       </div>
       {tabs.map((t) => (
         <TabPanel key={t.value} value={t.value}>
+          {perspective === 'student' && t.value === 'past' && history.lessons > 0 && (
+            <section aria-label="Your lesson history" className="mb-5 rounded-2xl border border-line bg-surface-2 p-4">
+              <h3 className="mb-3 text-sm font-semibold text-ink">Your lesson history</h3>
+              <dl className="grid grid-cols-3 gap-3 text-center">
+                {[
+                  { label: 'Lessons completed', value: history.lessons, Icon: GraduationCap },
+                  { label: 'Hours learned', value: history.hours, Icon: Clock },
+                  { label: history.tutors === 1 ? 'Tutor' : 'Tutors', value: history.tutors, Icon: Users },
+                ].map(({ label, value, Icon }) => (
+                  <div key={label}>
+                    <dt className="flex flex-col items-center gap-1 text-xs text-muted">
+                      <Icon className="h-4 w-4 text-primary" aria-hidden />
+                      {label}
+                    </dt>
+                    <dd className="font-display text-2xl text-ink">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           {groups[t.value].length === 0 ? (
             <EmptyState
               icon={t.empty.icon}
@@ -171,7 +217,7 @@ export function BookingsBoard({
                       busy={busyId === b.id}
                       conflict={perspective === 'tutor' && conflicts(b)}
                       onAction={onAction}
-                      extraActions={renderExtraActions?.(b)}
+                      extraActions={extraActions(b)}
                     />
                   </motion.li>
                 ))}
@@ -180,6 +226,19 @@ export function BookingsBoard({
           )}
         </TabPanel>
       ))}
+      {reviewing && (
+        <ReviewDialog
+          open
+          onOpenChange={(o) => !o && setReviewing(null)}
+          bookingId={reviewing.id}
+          tutorName={reviewing.tutor.full_name}
+          subject={reviewing.subject_name}
+          onReviewed={(rating) => {
+            markReviewed(reviewing.id, rating);
+            router.refresh();
+          }}
+        />
+      )}
     </Tabs>
   );
 }

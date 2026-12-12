@@ -146,6 +146,12 @@ export function BookingCard({
 
           <Timeline status={b.status} />
 
+          {perspective === 'student' && b.status === 'completed' && (
+            <Badge tone={b.has_review ? 'accent' : 'neutral'}>
+              {b.has_review ? `Reviewed${b.review_rating ? ` ★${b.review_rating}` : ''}` : 'Review pending'}
+            </Badge>
+          )}
+
           {conflict && (
             <Badge tone="warning" icon={<AlertTriangle className="h-3.5 w-3.5" aria-hidden />}>
               Conflicts with an accepted lesson
