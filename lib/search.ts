@@ -66,6 +66,12 @@ export async function searchTutors(
     if (params.subjectId) query = query.contains('subject_ids', [params.subjectId]);
     if (country) query = query.ilike('country', country);
     if (city) query = query.ilike('city', city);
+    if (params.level) query = query.contains('levels', [params.level]);
+    // 'online' also matches tutors who teach both ways; same for 'in_person'.
+    if (params.mode) query = query.in('teaching_mode', [params.mode, 'both']);
+    if (params.minFee !== undefined) query = query.gte('hourly_fee', params.minFee);
+    if (params.maxFee !== undefined) query = query.lte('hourly_fee', params.maxFee);
+    if (params.minRating !== undefined) query = query.gte('rating_avg', params.minRating);
     if (verified === 'only') query = query.eq('verification_status', 'verified');
     if (verified === 'exclude') query = query.neq('verification_status', 'verified');
     for (const o of order) query = query.order(o.column, { ascending: o.ascending });
