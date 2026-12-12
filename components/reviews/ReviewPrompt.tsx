@@ -14,6 +14,7 @@ export function ReviewPrompt({ booking }: { booking: BookingView }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
+  const reviewed = React.useRef(false);
   if (hidden) return null;
   const first = booking.tutor.full_name.split(' ')[0];
   return (
@@ -28,15 +29,19 @@ export function ReviewPrompt({ booking }: { booking: BookingView }) {
       </Button>
       <ReviewDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(o) => {
+          setOpen(o);
+          // Hide the prompt only after the user has seen the thank-you screen and closed the dialog.
+          if (!o && reviewed.current) {
+            setHidden(true);
+            router.refresh();
+          }
+        }}
         bookingId={booking.id}
         tutorName={booking.tutor.full_name}
         subject={booking.subject_name}
         onReviewed={() => {
-          setTimeout(() => {
-            setHidden(true);
-            router.refresh();
-          }, 1500);
+          reviewed.current = true;
         }}
       />
     </Card>
