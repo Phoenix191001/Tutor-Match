@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { PAGE_SIZE } from '@/lib/constants';
-import type { TutorSearchParams } from '@/lib/types';
+import { LEVELS, PAGE_SIZE } from '@/lib/constants';
+import type { EducationLevel, TutorSearchParams } from '@/lib/types';
+
+const LEVEL_VALUES = LEVELS.map((l) => l.value) as [EducationLevel, ...EducationLevel[]];
 
 /** Treat '' / null / undefined from the query string as "not set". */
 const optional = <T extends z.ZodTypeAny>(schema: T) =>
@@ -24,6 +26,11 @@ export const tutorSearchSchema = z.object({
   country: optional(z.string().trim().max(60)),
   city: optional(z.string().trim().max(80)),
   verifiedOnly: optional(bool),
+  level: optional(z.enum(LEVEL_VALUES)),
+  mode: optional(z.enum(['online', 'in_person'])),
+  minFee: optional(z.coerce.number().min(0).max(1_000_000)),
+  maxFee: optional(z.coerce.number().min(0).max(1_000_000)),
+  minRating: optional(z.coerce.number().min(1).max(5)),
   sort: optional(z.enum(SORTS)),
   page: optional(z.coerce.number().int().min(1).max(1000)),
   pageSize: optional(

@@ -28,7 +28,7 @@ export function TutorCardSkeleton() {
 
 export function TutorGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
       {Array.from({ length: count }, (_, i) => (
         <TutorCardSkeleton key={i} />
       ))}
