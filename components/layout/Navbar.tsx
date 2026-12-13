@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { ThemeToggle } from './ThemeToggle';
@@ -8,34 +9,44 @@ import { getCurrentUser, homeForRole } from '@/lib/auth';
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-display text-xl text-ink" aria-label="TutorMatch home">
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-ink">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M5 7h14" />
-          <path d="M12 7v11" />
-        </svg>
+    <Link
+      href="/"
+      className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-ink"
+      aria-label="TutorMatch home"
+    >
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-ink shadow-soft">
+        <BookOpen className="h-5 w-5" aria-hidden />
       </span>
-      TutorMatch
+      <span>
+        Tutor<span className="text-primary">Match</span>
+      </span>
     </Link>
   );
 }
 
+const NAV = [
+  { href: '/tutors', label: 'Find a tutor' },
+  { href: '/#subjects', label: 'Subjects' },
+  { href: '/#how-it-works', label: 'How it works' },
+];
+
 export async function Navbar() {
   const current = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-md">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
-          <Logo />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            <Link href="/tutors" className="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:text-ink">
-              Find tutors
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
+      <Container className="flex h-[4.5rem] items-center justify-between gap-4">
+        <Logo />
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-primary"
+            >
+              {n.label}
             </Link>
-            <Link href="/#how-it-works" className="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:text-ink">
-              How it works
-            </Link>
-          </nav>
-        </div>
+          ))}
+        </nav>
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
           {current ? (
@@ -50,10 +61,19 @@ export async function Navbar() {
             </>
           ) : (
             <>
-              <Button href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Button href="/login" variant="ghost" size="sm" className="hidden text-primary sm:inline-flex">
                 Log in
               </Button>
-              <Button href="/register" variant="accent" size="sm">
+              <Button
+                href="/register?role=tutor"
+                variant="secondary"
+                size="sm"
+                className="hidden text-primary lg:inline-flex"
+                rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}
+              >
+                Become a tutor
+              </Button>
+              <Button href="/register" variant="primary" size="sm">
                 Sign up
               </Button>
             </>

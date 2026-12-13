@@ -2,12 +2,12 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Lightbulb, Minus, Monitor, MapPin, Plus, Users } from 'lucide-react';
+import { Info, Lightbulb, Minus, Monitor, MapPin, Plus, Users } from 'lucide-react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { Card, CardBody } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { FormField } from '@/components/ui/FormField';
 import { Input, Select, Textarea } from '@/components/ui/Input';
@@ -71,11 +71,13 @@ const MODES: { value: TeachingMode; label: string; icon: React.ReactNode }[] = [
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <Card>
-      <CardHeader>
-        <h2 className="font-display text-xl text-ink">{title}</h2>
-        <p className="text-sm text-muted">{description}</p>
-      </CardHeader>
-      <CardBody className="space-y-5">{children}</CardBody>
+      <CardBody className="space-y-5 sm:p-7">
+        <div>
+          <h2 className="font-sans text-xl font-semibold text-ink">{title}</h2>
+          <p className="mt-1 text-sm text-muted">{description}</p>
+        </div>
+        {children}
+      </CardBody>
     </Card>
   );
 }
@@ -166,7 +168,7 @@ export function TutorProfileForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="pb-28">
-      <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Section title="Photo & basics" description="A clear, friendly photo and a one-line headline help students choose you.">
             <AvatarDropzone
@@ -409,8 +411,8 @@ export function TutorProfileForm({
           </Section>
         </div>
 
-        <div className="hidden xl:block">
-          <div className="sticky top-24 space-y-3">
+        <div className="hidden lg:block">
+          <div className="sticky top-24 space-y-4">
             <ProfilePreviewCard
               name={v.fullName}
               avatarUrl={v.avatarUrl}
@@ -425,7 +427,27 @@ export function TutorProfileForm({
               levels={v.levels}
               status={status}
             />
-            <p className="text-center text-xs text-muted">{completeness.percent}% complete</p>
+            <div>
+              <div className="mb-1 flex justify-between text-xs text-muted">
+                <span>Listing complete</span>
+                <span className="font-medium text-ink">{completeness.percent}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{ width: `${completeness.percent}%` }}
+                />
+              </div>
+            </div>
+            <div className="flex gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+              <div>
+                <p className="text-sm font-semibold text-ink">Be specific about what you teach</p>
+                <p className="mt-1 text-xs text-muted">
+                  Subjects like O Level Maths or IELTS Preparation help students find you in search.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

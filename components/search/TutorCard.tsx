@@ -34,7 +34,7 @@ export function TutorCard({ tutor }: { tutor: TutorDirectoryRow }) {
           />
         </div>
         <div className="min-w-0 space-y-1.5">
-          <h3 className="font-display text-xl leading-tight text-ink">
+          <h3 className="truncate font-sans text-lg font-semibold leading-tight text-ink">
             <Link
               href={`/tutors/${tutor.tutor_id}`}
               className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary/60"
@@ -53,7 +53,7 @@ export function TutorCard({ tutor }: { tutor: TutorDirectoryRow }) {
       {shown.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Subjects">
           {shown.map((s) => (
-            <li key={s} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink">
+            <li key={s} className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
               {s}
             </li>
           ))}
@@ -61,7 +61,7 @@ export function TutorCard({ tutor }: { tutor: TutorDirectoryRow }) {
         </ul>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+      <div className="mb-4 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
         {tutor.rating_count > 0 ? (
           <span className="inline-flex items-center gap-1">
             <StarRating value={tutor.rating_avg} size={14} showValue />
@@ -82,7 +82,7 @@ export function TutorCard({ tutor }: { tutor: TutorDirectoryRow }) {
         )}
       </div>
 
-      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+      <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
         <div>
           {place && <p className="text-xs text-muted">{place}</p>}
           <p className="text-lg font-semibold text-ink">
@@ -92,7 +92,7 @@ export function TutorCard({ tutor }: { tutor: TutorDirectoryRow }) {
         </div>
         <span
           aria-hidden
-          className="inline-flex h-9 items-center rounded-xl border border-line px-3 text-sm font-medium text-ink transition-colors group-hover:border-primary group-hover:text-primary"
+          className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl border border-line px-3 text-sm font-medium text-primary transition-colors group-hover:border-primary group-hover:bg-primary/5"
         >
           View profile
         </span>
