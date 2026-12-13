@@ -26,8 +26,8 @@ export function Logo() {
 
 const NAV = [
   { href: '/tutors', label: 'Find a tutor' },
-  { href: '/#subjects', label: 'Subjects' },
-  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/subjects', label: 'Subjects' },
+  { href: '/how-it-works', label: 'How it works' },
 ];
 
 export async function Navbar() {
@@ -41,6 +41,8 @@ export async function Navbar() {
             <Link
               key={n.href}
               href={n.href}
+              target="_blank"
+              rel="noopener"
               className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-primary"
             >
               {n.label}
