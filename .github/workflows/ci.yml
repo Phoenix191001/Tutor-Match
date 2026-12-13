@@ -5,7 +5,6 @@ on:
     branches: [main]
 jobs:
   verify:
-    if: hashFiles('package.json') != ''
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
