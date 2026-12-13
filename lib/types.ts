@@ -11,6 +11,8 @@ export type EducationLevel =
 export interface Profile {
   id: string; role: UserRole; full_name: string; avatar_url: string | null;
   country: string | null; city: string | null; created_at: string;
+  /** Set only from the Supabase SQL editor (migration s_004). Missing before that migration runs. */
+  is_super_admin?: boolean;
 }
 export interface Subject { id: number; name: string }
 
