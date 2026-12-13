@@ -32,16 +32,29 @@ export default async function TutorProfilePage() {
     );
   }
 
+  const published = bundle.tutorProfile.is_published;
+
   return (
     <div>
       <PageHeader
-        eyebrow="Tutor"
-        title="Your profile"
-        description="This is what students see. Complete every section to appear in search."
+        eyebrow="Your tutor listing"
+        title={published ? 'Your tutor listing' : 'Create your tutor listing'}
+        description="Tell students what you teach, how you teach it, and what you charge."
         actions={
-          <Button href={`/tutors/${user.id}`} variant="secondary">
-            View public page
-          </Button>
+          <>
+            <span
+              className={
+                published
+                  ? 'inline-flex h-11 items-center rounded-full bg-success/15 px-4 text-sm font-medium text-success'
+                  : 'inline-flex h-11 items-center rounded-full bg-amber-400/20 px-4 text-sm font-medium text-amber-700 dark:text-amber-300'
+              }
+            >
+              {published ? 'Published' : 'Draft'}
+            </span>
+            <Button href={`/tutors/${user.id}`} variant="secondary">
+              View public page
+            </Button>
+          </>
         }
       />
       <TutorProfileForm

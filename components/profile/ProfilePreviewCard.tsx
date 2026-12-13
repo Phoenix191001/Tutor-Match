@@ -1,4 +1,4 @@
-import { MapPin, MonitorSmartphone } from 'lucide-react';
+import { Eye, MapPin, MonitorSmartphone } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { VerifiedBadge } from '@/components/profile/VerifiedBadge';
@@ -36,11 +36,14 @@ export function ProfilePreviewCard({
   const place = teachingMode !== 'online' && serviceArea ? serviceArea : [city, country].filter(Boolean).join(', ');
   return (
     <article aria-label="Profile preview" className="rounded-2xl border border-line bg-surface p-5 shadow-soft">
-      <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted">Preview</p>
-      <div className="flex items-start gap-4">
+      <p className="flex items-center gap-2 font-semibold text-ink">
+        <Eye className="h-4 w-4 text-primary" aria-hidden /> Student preview
+      </p>
+      <p className="mt-1 text-xs text-muted">How your listing will appear to students.</p>
+      <div className="mt-4 flex items-start gap-4 border-t border-line pt-4">
         <Avatar src={avatarUrl} name={name || 'Your name'} size="lg" />
         <div className="min-w-0 space-y-1.5">
-          <h3 className="truncate font-display text-lg text-ink">{name || 'Your name'}</h3>
+          <h3 className="truncate font-sans text-lg font-semibold text-ink">{name || 'Your name'}</h3>
           <VerifiedBadge status={status} size="sm" />
         </div>
       </div>
@@ -61,8 +64,9 @@ export function ProfilePreviewCard({
           {teachingMode === 'online' ? <MonitorSmartphone className="h-4 w-4" aria-hidden /> : <MapPin className="h-4 w-4" aria-hidden />}
           {teachingMode === 'online' ? modeLabel(teachingMode) : place || 'Your area'}
         </span>
-        <span className="font-medium text-ink">
-          {hourlyFee > 0 ? `${formatMoney(hourlyFee, currency)} / hour` : 'Set your fee'}
+        <span className="text-lg font-semibold text-ink">
+          {hourlyFee > 0 ? formatMoney(hourlyFee, currency) : 'Set your fee'}
+          {hourlyFee > 0 && <span className="text-sm font-normal text-muted"> / hour</span>}
         </span>
       </div>
     </article>
