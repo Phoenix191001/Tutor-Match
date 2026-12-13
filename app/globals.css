@@ -3,30 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --bg: 250 248 244;
+  /* Studywell-inspired palette: deep indigo + lavender, warm amber accent. */
+  --bg: 251 250 255;
   --surface: 255 255 255;
-  --surface-2: 244 241 235;
-  --ink: 20 33 61;
-  --muted: 100 112 130;
-  --line: 228 224 215;
-  --primary: 11 110 110;
+  --surface-2: 243 241 253;
+  --ink: 24 22 58;
+  --muted: 96 97 124;
+  --line: 229 227 242;
+  --primary: 67 56 202;
   --primary-ink: 255 255 255;
-  --accent: 255 122 89;
+  --accent: 194 84 10;
   --success: 22 128 87;
   --warning: 196 120 14;
   --danger: 200 52 62;
 }
 
 .dark {
-  --bg: 15 20 25;
-  --surface: 22 29 36;
-  --surface-2: 29 38 47;
-  --ink: 236 240 244;
-  --muted: 150 163 178;
-  --line: 42 53 64;
-  --primary: 45 190 175;
-  --primary-ink: 8 20 22;
-  --accent: 255 138 108;
+  --bg: 14 13 28;
+  --surface: 23 22 42;
+  --surface-2: 31 29 55;
+  --ink: 238 237 250;
+  --muted: 163 161 192;
+  --line: 48 46 76;
+  --primary: 150 140 255;
+  --primary-ink: 16 12 48;
+  --accent: 212 92 18;
   --success: 52 199 140;
   --warning: 240 170 60;
   --danger: 255 107 115;
