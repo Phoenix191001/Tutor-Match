@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, MapPin, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -10,7 +9,6 @@ const POPULAR = ['Mathematics', 'English', 'Physics', 'Computer Science', 'IELTS
 
 /** Homepage search: subject or name + city → /tutors?q=&city= (M7). */
 export function HeroSearch() {
-  const router = useRouter();
   const [q, setQ] = React.useState('');
   const [city, setCity] = React.useState('');
 
@@ -19,7 +17,8 @@ export function HeroSearch() {
     const p = new URLSearchParams();
     if (q.trim()) p.set('q', q.trim());
     if (city.trim()) p.set('city', city.trim());
-    router.push(`/tutors${p.toString() ? `?${p}` : ''}`);
+    // Results open in a new tab so the homepage stays open.
+    window.open(`/tutors${p.toString() ? `?${p}` : ''}`, '_blank', 'noopener');
   };
 
   return (
@@ -67,6 +66,8 @@ export function HeroSearch() {
           <Link
             key={s}
             href={`/tutors?q=${encodeURIComponent(s)}`}
+            target="_blank"
+            rel="noopener"
             className="rounded-full border border-primary/20 bg-surface px-3 py-1.5 text-primary transition-colors hover:border-primary hover:bg-primary/5"
           >
             {s}

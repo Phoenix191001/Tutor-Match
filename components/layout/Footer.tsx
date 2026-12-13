@@ -5,8 +5,9 @@ import { Logo } from './Navbar';
 const LINKS = [
   { href: '/tutors', label: 'Find a tutor' },
   { href: '/register?role=tutor', label: 'Become a tutor' },
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/#faq', label: 'Help' },
+  { href: '/subjects', label: 'Subjects' },
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/how-it-works#faq', label: 'Help' },
 ];
 
 export function Footer() {

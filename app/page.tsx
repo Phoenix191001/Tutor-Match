@@ -8,16 +8,13 @@ import {
   CalendarCheck,
   Check,
   Code2,
-  FileLock2,
   FlaskConical,
   Globe2,
   GraduationCap,
   Languages,
   type LucideIcon,
-  MessageSquareQuote,
   Palette,
   PenLine,
-  ShieldCheck,
   Star,
   TrendingUp,
   Video,
@@ -37,17 +34,6 @@ const STEPS = [
   { title: 'Pick a subject', text: 'Search for the subject or skill you want to work on — online or in your city.' },
   { title: 'Compare tutors', text: 'Check expertise, hourly fees, reviews and whether their documents were reviewed.' },
   { title: 'Book a lesson', text: 'Choose a free time that works for you. Requesting is free; the tutor confirms.' },
-];
-
-const FAQ = [
-  {
-    q: 'What does “Documents reviewed” mean?',
-    a: 'A TutorMatch admin looked at the identity document, a qualification or professional credential, and the police character certificate the tutor uploaded. It is a document review, not a government background check.',
-  },
-  { q: 'Is it free to request a lesson?', a: 'Yes. Sending a request is free. You agree the fee and payment directly with the tutor — TutorMatch never asks for card details.' },
-  { q: 'Can I take lessons online?', a: 'Yes. Many tutors teach online, in person, or both. Use the “Online” filter when you search.' },
-  { q: 'Who can see the documents tutors upload?', a: 'Only the tutor and TutorMatch admins. Documents are stored privately; the public only sees the badge.' },
-  { q: 'Can I cancel a booking?', a: 'Yes, before the lesson starts, from “My bookings”. The tutor is notified straight away.' },
 ];
 
 /** Shown first in the subject grid (the rest are reachable through search filters). */
@@ -111,7 +97,7 @@ export default async function HomePage() {
     const i = POPULAR_SUBJECTS.indexOf(name);
     return i === -1 ? POPULAR_SUBJECTS.length : i;
   };
-  const featuredSubjects = [...subjects].sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 12);
+  const featuredSubjects = [...subjects].sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 8);
   const tutorCount = tutorsRes.count ?? 0;
   const stats = [
     { value: tutorCount, label: 'Tutors listed' },
@@ -258,10 +244,10 @@ export default async function HomePage() {
             <SectionHeading
               title="Browse by subject"
               text="Find help with a class, a new skill, or your next exam."
-              href="/tutors"
-              cta="Explore subjects"
+              href="/subjects"
+              cta="See all subjects"
             />
-            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {featuredSubjects.map((s, i) => {
                 const Icon = iconFor(s.name);
                 return (
@@ -305,7 +291,12 @@ export default async function HomePage() {
       {/* ---------- How it works ---------- */}
       <section id="how-it-works" className="scroll-mt-20 py-14 sm:py-20">
         <Container>
-          <SectionHeading title="How it works" text="From your first search to your first lesson." />
+          <SectionHeading
+            title="How it works"
+            text="From your first search to your first lesson."
+            href="/how-it-works"
+            cta="Learn more"
+          />
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {STEPS.map(({ title, text }, i) => (
               <li key={title}>
@@ -323,65 +314,6 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
-        </Container>
-      </section>
-
-      {/* ---------- Trust (honest wording) ---------- */}
-      <section className="py-6 sm:py-10">
-        <Container>
-          <Reveal className="grid gap-8 rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-10 lg:grid-cols-2">
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Why TutorMatch</p>
-              <h2 className="font-display text-3xl text-ink sm:text-4xl">
-                Trust you can <span className="italic text-primary">check.</span>
-              </h2>
-              <p className="text-muted">
-                Before a tutor gets the green <strong className="text-ink">Documents reviewed</strong> badge, an admin
-                checks three things they upload:
-              </p>
-              <ul className="space-y-2.5 text-sm text-ink">
-                {[
-                  'An identity document (CNIC, passport or national ID)',
-                  'An academic qualification or professional credential',
-                  'A police character certificate',
-                ].map((t) => (
-                  <li key={t} className="flex gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-                      <Check className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-4 text-sm text-muted">
-              {[
-                {
-                  Icon: FileLock2,
-                  text: 'Documents stay private — only the tutor and TutorMatch admins can open them. Everyone else sees just the badge.',
-                },
-                {
-                  Icon: MessageSquareQuote,
-                  text: 'Reviews come only from students who completed a lesson, one per lesson.',
-                },
-                {
-                  Icon: ShieldCheck,
-                  text: 'Requesting a lesson is free. You agree the fee directly with the tutor — we never ask for card details.',
-                },
-              ].map(({ Icon, text }) => (
-                <p key={text} className="flex gap-3 rounded-2xl bg-surface-2 p-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="self-center">{text}</span>
-                </p>
-              ))}
-              <p className="rounded-xl border border-amber-400/50 bg-amber-400/10 p-4 text-ink">
-                <strong>Please note:</strong> this is a document review, not a government background check. Meet new
-                tutors safely and trust your judgement.
-              </p>
-            </div>
-          </Reveal>
         </Container>
       </section>
 
@@ -413,25 +345,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ---------- FAQ ---------- */}
-      <section id="faq" className="scroll-mt-20 pb-10">
-        <Container className="max-w-3xl">
-          <h2 className="text-center font-display text-3xl text-ink sm:text-4xl">Questions</h2>
-          <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-                  {f.q}
-                  <span aria-hidden className="text-xl text-primary transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-2 text-sm text-muted">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Container>
-      </section>
     </>
   );
 }
@@ -446,6 +359,8 @@ function SectionHeading({ title, text, href, cta }: { title: string; text: strin
       {href && cta && (
         <Button
           href={href}
+          target="_blank"
+          rel="noopener"
           variant="secondary"
           size="sm"
           className="self-start text-primary sm:self-auto"
