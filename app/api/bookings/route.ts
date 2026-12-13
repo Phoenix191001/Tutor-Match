@@ -1,10 +1,31 @@
 import { NextResponse } from 'next/server';
-import { dbError, fail, ok, parseBody, requireRole } from '@/lib/api';
+import { dbError, fail, ok, parseBody, requireRole, requireUser } from '@/lib/api';
 import { freeStartTimes, loadDay, tutorDateOf } from '@/lib/booking-rules';
-import { bookingCreateSchema } from '@/lib/validation/booking';
+import { listBookings } from '@/lib/bookings';
+import { bookingCreateSchema, bookingListSchema } from '@/lib/validation/booking';
 import type { Booking } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * GET /api/bookings?role=student|tutor&status=&scope=upcoming|past -> { bookings: BookingWithParties[] }
+ * (Feature 9). `role` defaults to the user's own role; RLS only returns the user's own bookings.
+ */
+export async function GET(req: Request) {
+  const auth = await requireUser();
+  if (auth instanceof NextResponse) return auth;
+  const url = new URL(req.url);
+  const parsed = bookingListSchema.safeParse({
+    role: url.searchParams.get('role') ?? undefined,
+    status: url.searchParams.get('status') ?? undefined,
+    scope: url.searchParams.get('scope') ?? undefined,
+  });
+  if (!parsed.success) return fail('validation', parsed.error.issues[0].message, 400);
+  const role = parsed.data.role ?? (auth.profile.role === 'tutor' ? 'tutor' : 'student');
+  const result = await listBookings(auth.supabase, auth.user.id, { ...parsed.data, role });
+  if (result.error) return dbError(result.error);
+  return ok({ bookings: result.bookings });
+}
 
 /**
  * POST /api/bookings — a student or parent requests a lesson (Feature 8).
