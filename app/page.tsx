@@ -166,7 +166,7 @@ export default async function HomePage() {
 
           {/* Decorative composition (desktop only, hidden from screen readers) */}
           <div aria-hidden className="relative hidden h-[26rem] lg:block">
-            <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-primary to-indigo-900 shadow-lift" />
+            <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-indigo-700 to-indigo-950 shadow-lift" />
             <div className="absolute inset-6 overflow-hidden rounded-[2.5rem]">
               <div className="absolute -left-10 bottom-0 h-48 w-48 rounded-full bg-white/10" />
               <div className="absolute -right-6 top-8 h-24 w-24 rounded-full bg-amber-300" />
@@ -388,7 +388,7 @@ export default async function HomePage() {
       {/* ---------- For tutors ---------- */}
       <section className="py-14 sm:py-20">
         <Container>
-          <Reveal className="relative flex flex-col items-start gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-indigo-900 p-8 text-white sm:flex-row sm:items-center sm:justify-between sm:p-12">
+          <Reveal className="relative flex flex-col items-start gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 to-indigo-950 p-8 text-white sm:flex-row sm:items-center sm:justify-between sm:p-12">
             <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
             <div aria-hidden className="absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-amber-300/20" />
             <div className="relative">
