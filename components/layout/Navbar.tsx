@@ -59,6 +59,7 @@ export async function Navbar() {
                 avatarUrl={current.profile.avatar_url}
                 role={current.profile.role}
                 homeHref={homeForRole(current.profile.role)}
+                isSuperAdmin={current.profile.role === 'admin' && current.profile.is_super_admin === true}
               />
             </>
           ) : (

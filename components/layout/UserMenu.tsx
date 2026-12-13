@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Popover from '@radix-ui/react-popover';
-import { LayoutDashboard, LogOut, Settings } from 'lucide-react';
+import { LayoutDashboard, LogOut, Settings, Users } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import type { UserRole } from '@/lib/types';
@@ -14,11 +14,13 @@ export function UserMenu({
   avatarUrl,
   role,
   homeHref,
+  isSuperAdmin = false,
 }: {
   name: string;
   avatarUrl: string | null;
   role: UserRole;
   homeHref: string;
+  isSuperAdmin?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -49,14 +51,19 @@ export function UserMenu({
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-medium text-ink">{name || 'Your account'}</p>
-            <Badge tone="primary" className="mt-1 capitalize">
-              {role}
+            <Badge tone={isSuperAdmin ? 'accent' : 'primary'} className="mt-1 capitalize">
+              {isSuperAdmin ? 'Super admin' : role}
             </Badge>
           </div>
           <div className="my-1 h-px bg-line" />
           <Link href={homeHref} className={item} onClick={() => setOpen(false)}>
-            <LayoutDashboard className="h-4 w-4" /> Dashboard
+            <LayoutDashboard className="h-4 w-4" /> {role === 'admin' ? 'Admin panel' : 'Dashboard'}
           </Link>
+          {isSuperAdmin && (
+            <Link href="/admin/team" className={item} onClick={() => setOpen(false)}>
+              <Users className="h-4 w-4" /> Manage admins
+            </Link>
+          )}
           <Link href="/settings" className={item} onClick={() => setOpen(false)}>
             <Settings className="h-4 w-4" /> Settings
           </Link>
