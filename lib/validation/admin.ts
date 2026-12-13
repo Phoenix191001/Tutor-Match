@@ -17,6 +17,12 @@ export const decisionSchema = z
   });
 export type DecisionInput = z.infer<typeof decisionSchema>;
 
+/** Zod schema for POST /api/admin/team (super admin only). */
+export const setAdminSchema = z.object({
+  userId: z.string().uuid(),
+  makeAdmin: z.boolean(),
+});
+
 export const REJECTION_TEMPLATES = [
   'Document unreadable — please upload a clearer photo or scan.',
   'Name mismatch — the name on this document does not match your profile.',
