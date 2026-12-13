@@ -4,6 +4,8 @@ import type { BookingStatus, BookingWithParties, VerificationStatus } from '@/li
 /** BookingWithParties (shared contract) plus the tutor's public verification status for the badge. */
 export type BookingView = BookingWithParties & {
   tutor: BookingWithParties['tutor'] & { verification_status: VerificationStatus };
+  /** The student's own star rating for this lesson, if they reviewed it. */
+  review_rating: number | null;
 };
 
 /** Which tab a booking belongs to, from the student's or the tutor's point of view. */
@@ -63,7 +65,7 @@ export async function listBookings(
   const [dir, own, reviews] = await Promise.all([
     supabase.from('tutor_directory').select('tutor_id, timezone, verification_status').in('tutor_id', tutorIds),
     supabase.from('tutor_profiles').select('tutor_id, timezone').in('tutor_id', tutorIds),
-    supabase.from('reviews').select('booking_id').in('booking_id', rows.map((r) => r.id)),
+    supabase.from('reviews').select('booking_id, rating').in('booking_id', rows.map((r) => r.id)),
   ]);
   if (dir.error) return { error: dir.error };
   if (own.error) return { error: own.error };
@@ -71,7 +73,7 @@ export async function listBookings(
   type Dir = { tutor_id: string; timezone: string; verification_status: VerificationStatus };
   const dirById = new Map((dir.data ?? []).map((t: Dir) => [t.tutor_id, t]));
   const ownTz = new Map((own.data ?? []).map((t: { tutor_id: string; timezone: string }) => [t.tutor_id, t.timezone]));
-  const reviewed = new Set((reviews.data ?? []).map((r: { booking_id: string }) => r.booking_id));
+  const ratingByBooking = new Map((reviews.data ?? []).map((r: { booking_id: string; rating: number }) => [r.booking_id, r.rating]));
 
   const bookings: BookingView[] = rows.map(({ subject, student_p, tutor_p, ...b }) => ({
     ...b,
@@ -82,7 +84,8 @@ export async function listBookings(
       timezone: dirById.get(b.tutor_id)?.timezone ?? ownTz.get(b.tutor_id) ?? 'Asia/Karachi',
       verification_status: dirById.get(b.tutor_id)?.verification_status ?? 'unsubmitted',
     },
-    has_review: reviewed.has(b.id),
+    has_review: ratingByBooking.has(b.id),
+    review_rating: ratingByBooking.get(b.id) ?? null,
   }));
   return { bookings };
 }

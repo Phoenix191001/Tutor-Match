@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatCard } from '@/components/ui/StatCard';
 import { NextLessonCard } from '@/components/dashboard/NextLessonCard';
+import { ReviewPrompt } from '@/components/reviews/ReviewPrompt';
 import { requirePageRole } from '@/lib/auth';
 import { bookingTab, listBookings } from '@/lib/bookings';
 import { createClient } from '@/lib/supabase/server';
@@ -38,6 +39,9 @@ export default async function DashboardPage() {
   const upcoming = bookings.filter((b) => bookingTab(b, 'student') === 'upcoming').sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const pending = bookings.filter((b) => bookingTab(b, 'student') === 'pending');
   const completed = bookings.filter((b) => b.status === 'completed');
+  const toReview = completed
+    .filter((b) => !b.has_review)
+    .sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
   const firstName = profile.full_name.split(' ')[0] || 'there';
   const notifications = (notes.data ?? []) as Pick<NotificationRow, 'id' | 'title' | 'body' | 'link' | 'read_at' | 'created_at'>[];
 
@@ -58,6 +62,8 @@ export default async function DashboardPage() {
           We couldn&apos;t load your lessons. Please refresh the page.
         </p>
       )}
+
+      {toReview && <ReviewPrompt booking={toReview} />}
 
       <section aria-labelledby="next-lesson" className="space-y-3">
         <h2 id="next-lesson" className="font-display text-xl text-ink">Next lesson</h2>
