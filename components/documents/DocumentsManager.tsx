@@ -105,6 +105,21 @@ export function DocumentsManager({
 
       <StatusTimeline status={status} />
 
+      <Card>
+        <CardBody>
+          <Checkbox
+            id="doc-consent"
+            checked={consent}
+            disabled={locked}
+            onChange={(e) => setConsent(e.target.checked)}
+            label="I consent to TutorMatch admins reviewing the documents I upload for verification."
+          />
+          {!consent && !locked && (
+            <p className="mt-2 text-xs text-muted">Tick this box to enable the upload areas below.</p>
+          )}
+        </CardBody>
+      </Card>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {DOC_TYPES.map((d) => (
           <DocumentCard
@@ -116,6 +131,7 @@ export function DocumentsManager({
             required={d.required}
             document={byType(d.value)}
             disabled={locked}
+            consentGiven={consent}
             onUploaded={(doc) => setDocuments((prev) => [doc, ...prev.filter((p) => p.doc_type !== doc.doc_type)])}
             onRemoved={(id) => setDocuments((prev) => prev.filter((p) => p.id !== id))}
           />
@@ -144,14 +160,6 @@ export function DocumentsManager({
               );
             })}
           </ul>
-
-          <Checkbox
-            id="doc-consent"
-            checked={consent}
-            disabled={locked}
-            onChange={(e) => setConsent(e.target.checked)}
-            label="I consent to TutorMatch admins reviewing the documents I upload for verification."
-          />
 
           <Button onClick={handleSubmit} loading={submitting} disabled={!canSubmit}>
             Submit for review

@@ -24,6 +24,7 @@ export function DocumentCard({
   required,
   document,
   disabled,
+  consentGiven,
   onUploaded,
   onRemoved,
 }: {
@@ -34,6 +35,7 @@ export function DocumentCard({
   required: 'always' | 'one_of' | 'optional';
   document: TutorDocument | null;
   disabled: boolean;
+  consentGiven: boolean;
   onUploaded: (doc: TutorDocument) => void;
   onRemoved: (id: string) => void;
 }) {
@@ -43,12 +45,15 @@ export function DocumentCard({
   const [confirmRemove, setConfirmRemove] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
 
+  const uploadDisabled = disabled || !consentGiven;
+
   async function handleFile(file: File | undefined) {
-    if (!file || disabled) return;
+    if (!file || uploadDisabled) return;
     const problem = checkDocFile(file);
     if (problem) return void toast.error(problem);
     setUploading(true);
     let storagePath: string | null = null;
+    const replacing = document;
     try {
       storagePath = await uploadDocFile(userId, docType, file);
       const doc = await api<{ document: TutorDocument }>('/api/tutor/documents', {
@@ -61,6 +66,9 @@ export function DocumentCard({
           consent: true,
         },
       });
+      if (replacing) {
+        await api(`/api/tutor/documents/${replacing.id}`, { method: 'DELETE' }).catch(() => {});
+      }
       onUploaded(doc.document);
       toast.success(`${label} uploaded`);
     } catch (err) {
@@ -115,6 +123,8 @@ export function DocumentCard({
                   size="sm"
                   leftIcon={<RefreshCcw className="h-4 w-4" aria-hidden />}
                   loading={uploading}
+                  disabled={!consentGiven}
+                  title={consentGiven ? undefined : 'Tick the consent checkbox above to upload documents.'}
                   onClick={() => inputRef.current?.click()}
                 >
                   Replace
@@ -134,7 +144,7 @@ export function DocumentCard({
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              if (!disabled) setDragging(true);
+              if (!uploadDisabled) setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
@@ -145,7 +155,7 @@ export function DocumentCard({
             className={cn(
               'flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors',
               dragging ? 'border-primary bg-primary/5' : 'border-line',
-              disabled && 'opacity-60',
+              uploadDisabled && 'opacity-60',
             )}
           >
             <UploadCloud className="h-6 w-6 text-primary" aria-hidden />
@@ -155,12 +165,14 @@ export function DocumentCard({
                 type="button"
                 className="font-medium text-primary underline underline-offset-4 disabled:cursor-not-allowed disabled:no-underline"
                 onClick={() => inputRef.current?.click()}
-                disabled={disabled || uploading}
+                disabled={uploadDisabled || uploading}
               >
                 browse
               </button>
             </p>
-            <p className="text-xs text-muted">PDF, JPG or PNG · up to 5 MB</p>
+            <p className="text-xs text-muted">
+              {consentGiven ? 'PDF, JPG or PNG · up to 5 MB' : 'Tick the consent checkbox above to enable uploads.'}
+            </p>
             {uploading && (
               <div className="mt-1 h-1.5 w-40 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-label={`Uploading ${label}`}>
                 <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
@@ -177,7 +189,7 @@ export function DocumentCard({
           className="sr-only"
           tabIndex={-1}
           aria-hidden
-          disabled={disabled}
+          disabled={uploadDisabled}
           onChange={(e) => {
             void handleFile(e.target.files?.[0]);
             e.target.value = '';
