@@ -120,11 +120,22 @@ function ProfileTab({ profile }: { profile: Profile }) {
         <AvatarUploader profile={profile} />
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
           <FormField label="Full name" htmlFor="fullName" error={errors.fullName?.message} required>
-            <Input id="fullName" autoComplete="name" invalid={!!errors.fullName} {...register('fullName')} />
+            <Input
+              id="fullName"
+              autoComplete="name"
+              invalid={!!errors.fullName}
+              aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+              {...register('fullName')}
+            />
           </FormField>
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Country" htmlFor="country" error={errors.country?.message}>
-              <Select id="country" autoComplete="country-name" {...register('country')}>
+              <Select
+                id="country"
+                autoComplete="country-name"
+                aria-describedby={errors.country ? 'country-error' : undefined}
+                {...register('country')}
+              >
                 <option value="">Prefer not to say</option>
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
@@ -134,7 +145,13 @@ function ProfileTab({ profile }: { profile: Profile }) {
               </Select>
             </FormField>
             <FormField label="City" htmlFor="city" error={errors.city?.message} hint="Only your city is ever shown.">
-              <Input id="city" autoComplete="address-level2" invalid={!!errors.city} {...register('city')} />
+              <Input
+                id="city"
+                autoComplete="address-level2"
+                invalid={!!errors.city}
+                aria-describedby={errors.city ? 'city-error' : 'city-hint'}
+                {...register('city')}
+              />
             </FormField>
           </div>
           <div className="flex justify-end">
@@ -179,10 +196,23 @@ function SecurityTab({ email }: { email: string }) {
         </p>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-md space-y-5">
           <FormField label="New password" htmlFor="new-password" error={errors.password?.message} required>
-            <PasswordInput id="new-password" autoComplete="new-password" showStrength invalid={!!errors.password} {...register('password')} />
+            <PasswordInput
+              id="new-password"
+              autoComplete="new-password"
+              showStrength
+              invalid={!!errors.password}
+              aria-describedby={errors.password ? 'new-password-error' : undefined}
+              {...register('password')}
+            />
           </FormField>
           <FormField label="Confirm new password" htmlFor="confirm-password" error={errors.confirm?.message} required>
-            <PasswordInput id="confirm-password" autoComplete="new-password" invalid={!!errors.confirm} {...register('confirm')} />
+            <PasswordInput
+              id="confirm-password"
+              autoComplete="new-password"
+              invalid={!!errors.confirm}
+              aria-describedby={errors.confirm ? 'confirm-password-error' : undefined}
+              {...register('confirm')}
+            />
           </FormField>
           <Button type="submit" loading={isSubmitting}>
             Change password

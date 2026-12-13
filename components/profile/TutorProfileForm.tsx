@@ -176,10 +176,23 @@ export function TutorProfileForm({
               onChange={(url) => setValue('avatarUrl', url, { shouldDirty: true })}
             />
             <FormField label="Full name" htmlFor="fullName" error={errors.fullName?.message} required>
-              <Input id="fullName" autoComplete="name" invalid={!!errors.fullName} {...register('fullName')} />
+              <Input
+                id="fullName"
+                autoComplete="name"
+                invalid={!!errors.fullName}
+                aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                {...register('fullName')}
+              />
             </FormField>
             <FormField label="Headline" htmlFor="headline" error={errors.headline?.message} hint={`${v.headline.length}/120`}>
-              <Input id="headline" maxLength={120} placeholder="Cambridge-trained Maths tutor · 6 yrs" invalid={!!errors.headline} {...register('headline')} />
+              <Input
+                id="headline"
+                maxLength={120}
+                placeholder="Cambridge-trained Maths tutor · 6 yrs"
+                invalid={!!errors.headline}
+                aria-describedby={errors.headline ? 'headline-error' : 'headline-hint'}
+                {...register('headline')}
+              />
             </FormField>
             <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
               <FormField
@@ -188,7 +201,15 @@ export function TutorProfileForm({
                 error={errors.bio?.message}
                 hint={`${v.bio.length}/2000 · at least ${MIN_BIO} characters`}
               >
-                <Textarea id="bio" rows={7} maxLength={2000} placeholder="How you teach, who you help and what results students can expect." invalid={!!errors.bio} {...register('bio')} />
+                <Textarea
+                  id="bio"
+                  rows={7}
+                  maxLength={2000}
+                  placeholder="How you teach, who you help and what results students can expect."
+                  invalid={!!errors.bio}
+                  aria-describedby={errors.bio ? 'bio-error' : 'bio-hint'}
+                  {...register('bio')}
+                />
               </FormField>
               <aside className="rounded-xl bg-surface-2 p-4 text-sm text-muted">
                 <p className="mb-2 flex items-center gap-1.5 font-medium text-ink">
@@ -211,6 +232,7 @@ export function TutorProfileForm({
                 value={v.subjectIds}
                 max={MAX_SUBJECTS}
                 invalid={!!errors.subjectIds}
+                describedBy={errors.subjectIds ? 'subjects-error' : undefined}
                 onChange={(ids) => setValue('subjectIds', ids, { shouldDirty: true, shouldValidate: true })}
               />
             </FormField>
@@ -244,7 +266,17 @@ export function TutorProfileForm({
                   >
                     <Minus className="h-4 w-4" aria-hidden />
                   </Button>
-                  <Input id="experienceYears" type="number" inputMode="numeric" min={0} max={60} className="text-center" {...register('experienceYears', { valueAsNumber: true })} />
+                  <Input
+                    id="experienceYears"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={60}
+                    className="text-center"
+                    invalid={!!errors.experienceYears}
+                    aria-describedby={errors.experienceYears ? 'experienceYears-error' : undefined}
+                    {...register('experienceYears', { valueAsNumber: true })}
+                  />
                   <Button
                     variant="secondary"
                     aria-label="One year more"
@@ -273,7 +305,16 @@ export function TutorProfileForm({
           <Section title="Rates & location" description="Students see your city or service area — never your home address.">
             <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
               <FormField label="Hourly fee" htmlFor="hourlyFee" error={errors.hourlyFee?.message}>
-                <Input id="hourlyFee" type="number" inputMode="decimal" min={0} step="any" invalid={!!errors.hourlyFee} {...register('hourlyFee', { valueAsNumber: true })} />
+                <Input
+                  id="hourlyFee"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="any"
+                  invalid={!!errors.hourlyFee}
+                  aria-describedby={errors.hourlyFee ? 'hourlyFee-error' : undefined}
+                  {...register('hourlyFee', { valueAsNumber: true })}
+                />
               </FormField>
               <FormField label="Currency" htmlFor="currency">
                 <Select id="currency" {...register('currency')}>
@@ -287,7 +328,12 @@ export function TutorProfileForm({
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField label="Country" htmlFor="country" error={errors.country?.message}>
-                <Select id="country" autoComplete="country-name" {...register('country')}>
+                <Select
+                  id="country"
+                  autoComplete="country-name"
+                  aria-describedby={errors.country ? 'country-error' : undefined}
+                  {...register('country')}
+                >
                   <option value="">Choose a country</option>
                   {COUNTRIES.map((c) => (
                     <option key={c} value={c}>
@@ -297,7 +343,14 @@ export function TutorProfileForm({
                 </Select>
               </FormField>
               <FormField label="City" htmlFor="city" error={errors.city?.message}>
-                <Input id="city" autoComplete="address-level2" placeholder="e.g. Lahore" invalid={!!errors.city} {...register('city')} />
+                <Input
+                  id="city"
+                  autoComplete="address-level2"
+                  placeholder="e.g. Lahore"
+                  invalid={!!errors.city}
+                  aria-describedby={errors.city ? 'city-error' : undefined}
+                  {...register('city')}
+                />
               </FormField>
             </div>
             {inPerson && (
@@ -307,11 +360,17 @@ export function TutorProfileForm({
                 error={errors.serviceArea?.message}
                 hint="Area, not your home address — e.g. 'Gulberg, Lahore'"
               >
-                <Input id="serviceArea" maxLength={120} invalid={!!errors.serviceArea} {...register('serviceArea')} />
+                <Input
+                  id="serviceArea"
+                  maxLength={120}
+                  invalid={!!errors.serviceArea}
+                  aria-describedby={errors.serviceArea ? 'serviceArea-error' : 'serviceArea-hint'}
+                  {...register('serviceArea')}
+                />
               </FormField>
             )}
             <FormField label="Timezone" htmlFor="timezone" hint="Your availability is shown in this timezone.">
-              <Select id="timezone" {...register('timezone')}>
+              <Select id="timezone" aria-describedby="timezone-hint" {...register('timezone')}>
                 {TIMEZONES.map((t) => (
                   <option key={t} value={t}>
                     {t.replace('_', ' ')}

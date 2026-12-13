@@ -60,10 +60,24 @@ export default function ResetPasswordPage() {
       <p className="mt-1 text-muted">Use at least 8 characters. A mix of letters, numbers and symbols is stronger.</p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
         <FormField label="New password" htmlFor="password" error={errors.password?.message} required>
-          <PasswordInput id="password" autoComplete="new-password" showStrength autoFocus invalid={!!errors.password} {...register('password')} />
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            showStrength
+            autoFocus
+            invalid={!!errors.password}
+            aria-describedby={errors.password ? 'password-error' : undefined}
+            {...register('password')}
+          />
         </FormField>
         <FormField label="Confirm new password" htmlFor="confirm" error={errors.confirm?.message} required>
-          <PasswordInput id="confirm" autoComplete="new-password" invalid={!!errors.confirm} {...register('confirm')} />
+          <PasswordInput
+            id="confirm"
+            autoComplete="new-password"
+            invalid={!!errors.confirm}
+            aria-describedby={errors.confirm ? 'confirm-error' : undefined}
+            {...register('confirm')}
+          />
         </FormField>
         <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
           Save new password

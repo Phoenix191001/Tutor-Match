@@ -174,17 +174,45 @@ function RegisterForm() {
               </div>
 
               <FormField label="Full name" htmlFor="fullName" error={errors.fullName?.message} required>
-                <Input id="fullName" autoComplete="name" placeholder="e.g. Ayesha Khan" invalid={!!errors.fullName} {...register('fullName')} />
+                <Input
+                  id="fullName"
+                  autoComplete="name"
+                  placeholder="e.g. Ayesha Khan"
+                  invalid={!!errors.fullName}
+                  aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                  {...register('fullName')}
+                />
               </FormField>
               <FormField label="Email" htmlFor="email" error={errors.email?.message} required>
-                <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" invalid={!!errors.email} {...register('email')} />
+                <Input
+                  id="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  invalid={!!errors.email}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
+                  {...register('email')}
+                />
               </FormField>
               <FormField label="Password" htmlFor="password" error={errors.password?.message} required>
-                <PasswordInput id="password" autoComplete="new-password" showStrength invalid={!!errors.password} {...register('password')} />
+                <PasswordInput
+                  id="password"
+                  autoComplete="new-password"
+                  showStrength
+                  invalid={!!errors.password}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
+                  {...register('password')}
+                />
               </FormField>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField label="Country" htmlFor="country" error={errors.country?.message}>
-                  <Select id="country" autoComplete="country-name" {...register('country')}>
+                  <Select
+                    id="country"
+                    autoComplete="country-name"
+                    aria-describedby={errors.country ? 'country-error' : undefined}
+                    {...register('country')}
+                  >
                     {COUNTRIES.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -193,7 +221,14 @@ function RegisterForm() {
                   </Select>
                 </FormField>
                 <FormField label="City" htmlFor="city" error={errors.city?.message} hint="Only your city is ever shown.">
-                  <Input id="city" autoComplete="address-level2" placeholder="e.g. Lahore" invalid={!!errors.city} {...register('city')} />
+                  <Input
+                    id="city"
+                    autoComplete="address-level2"
+                    placeholder="e.g. Lahore"
+                    invalid={!!errors.city}
+                    aria-describedby={errors.city ? 'city-error' : 'city-hint'}
+                    {...register('city')}
+                  />
                 </FormField>
               </div>
               <div className="space-y-1.5">
