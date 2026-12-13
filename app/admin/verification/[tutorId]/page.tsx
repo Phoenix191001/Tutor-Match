@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { DecisionBar } from '@/components/admin/DecisionBar';
-import { DocumentViewer } from '@/components/admin/DocumentViewer';
 import { formatMoney } from '@/lib/format';
+
+const DocumentViewer = dynamic(() => import('@/components/admin/DocumentViewer').then((m) => m.DocumentViewer), {
+  loading: () => <Skeleton className="h-96 w-full" />,
+});
 import { VERIFICATION_COPY } from '@/lib/constants';
 import { requirePageRole } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
