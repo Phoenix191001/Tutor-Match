@@ -70,6 +70,71 @@ async function createUser(email, meta) {
   return { id: data.user.id, created: true };
 }
 
+/**
+ * Upcoming demo bookings (M7, Mohsin) so dashboards, requests and notifications are not empty.
+ * The booking trigger only allows NEW bookings that are pending and in the future, so we insert
+ * pending requests and then move some to accepted / declined / cancelled (allowed for the service role).
+ * Past completed lessons + reviews cannot be created this way: see supabase/migrations/m_002_demo_past_lessons.sql.
+ * Idempotent: a booking that already exists for the same student, tutor and start time is skipped.
+ */
+const BOOKINGS = [
+  // student, tutor, subject, days ahead, local hour (tutor's timezone), minutes, mode, final status
+  ['Zara Hussain', 'Ayesha Khan', 'Mathematics', 3, 18, 60, 'in_person', 'accepted'],
+  ['Zara Hussain', 'Bilal Ahmed', 'Programming', 4, 19, 90, 'online', 'pending'],
+  ['Zara Hussain', 'Sana Malik', 'English', 6, 17, 60, 'online', 'cancelled'],
+  ['Ali Raza', 'Ayesha Khan', 'Physics', 5, 17, 60, 'online', 'pending'],
+  ['Ali Raza', 'Emily Carter', 'IELTS Preparation', 2, 18, 60, 'online', 'accepted'],
+  ['Mr. Imran Sheikh', 'Fatima Noor', 'Mathematics', 3, 17, 60, 'in_person', 'declined'],
+  ['Mr. Imran Sheikh', 'Hira Javed', 'Accounting', 7, 19, 60, 'online', 'accepted'],
+];
+
+/** Wall-clock parts of a UTC instant in `tz`, read back as if they were UTC (machine timezone never involved). */
+function wallAsUtc(ms, tz) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date(ms))
+      .map((x) => [x.type, x.value]),
+  );
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+}
+
+/** UTC ISO time for `hour`:00 in `tz`, `days` from today (tutor's calendar). */
+function zonedIso(tz, days, hour) {
+  const today = new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', { timeZone: tz });
+  const guess = Date.parse(`${today}T${String(hour).padStart(2, '0')}:00:00Z`);
+  const offset = wallAsUtc(guess, tz) - guess; // how far the timezone is ahead of UTC at that moment
+  return new Date(guess - offset).toISOString();
+}
+
+async function seedBookings(subjectId) {
+  const ids = {};
+  for (const name of new Set(BOOKINGS.flatMap((b) => [b[0], b[1]]))) {
+    const u = await findUser(`${slug(name)}${DOMAIN}`);
+    if (u) ids[name] = u.id;
+  }
+  const { data: tz } = await db.from('tutor_profiles').select('tutor_id, timezone');
+  const tzById = Object.fromEntries((tz ?? []).map((t) => [t.tutor_id, t.timezone]));
+
+  for (const [student, tutor, subject, days, hour, minutes, mode, status] of BOOKINGS) {
+    const sId = ids[student];
+    const tId = ids[tutor];
+    if (!sId || !tId || !subjectId[subject]) { console.log(`skip booking ${student} → ${tutor} (missing user/subject)`); continue; }
+    const startsAt = zonedIso(tzById[tId] ?? 'Asia/Karachi', days, hour);
+    const { data: existing } = await db.from('bookings').select('id').eq('student_id', sId).eq('tutor_id', tId).eq('starts_at', startsAt).maybeSingle();
+    if (existing) { console.log(`skip booking ${student} → ${tutor} ${startsAt}`); continue; }
+    const endsAt = new Date(Date.parse(startsAt) + minutes * 60_000).toISOString();
+    const { data: row, error } = await db.from('bookings')
+      .insert({ student_id: sId, tutor_id: tId, subject_id: subjectId[subject], starts_at: startsAt, ends_at: endsAt, mode, note: 'Demo booking', status: 'pending' })
+      .select('id').single();
+    if (error) { console.log(`booking ${student} → ${tutor} failed: ${error.message}`); continue; }
+    if (status !== 'pending') {
+      const { error: upd } = await db.from('bookings').update({ status, decided_at: new Date().toISOString() }).eq('id', row.id);
+      if (upd) console.log(`  could not set ${status}: ${upd.message}`);
+    }
+    console.log(`created booking ${student} → ${tutor} (${status})`);
+  }
+}
+
 async function seed() {
   const { data: subjects, error } = await db.from('subjects').select('id,name');
   if (error) throw new Error(`Cannot read subjects (did you run supabase/schema.sql?): ${error.message}`);
@@ -104,7 +169,9 @@ async function seed() {
     const { created } = await createUser(email, { role: s.role, full_name: s.name, country: s.country, city: s.city });
     console.log(created ? `created ${s.role} ${email}` : `skip ${email}`);
   }
+  await seedBookings(subjectId);
   console.log(`\nDone. Demo password for every demo account: ${PASSWORD}`);
+  console.log('Past lessons + reviews (optional): run supabase/migrations/m_002_demo_past_lessons.sql in the SQL editor.');
   console.log('Example logins: ayesha.khan@tutormatch.demo (tutor), zara.hussain@tutormatch.demo (student)');
 }
 
