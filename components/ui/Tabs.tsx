@@ -17,7 +17,7 @@ export function Tabs({
 }) {
   return (
     <TabsPrimitive.Root value={value} onValueChange={onChange}>
-      <TabsPrimitive.List className="mb-6 flex gap-1 overflow-x-auto border-b border-line" aria-label="Sections">
+      <TabsPrimitive.List className="mb-6 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
         {tabs.map((t) => (
           <TabsPrimitive.Trigger
             key={t.value}
