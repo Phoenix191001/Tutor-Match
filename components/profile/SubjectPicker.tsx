@@ -15,6 +15,7 @@ export function SubjectPicker({
   max,
   invalid,
   id = 'subjects',
+  describedBy,
 }: {
   subjects: Subject[];
   value: number[];
@@ -22,6 +23,7 @@ export function SubjectPicker({
   max: number;
   invalid?: boolean;
   id?: string;
+  describedBy?: string;
 }) {
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
@@ -72,6 +74,7 @@ export function SubjectPicker({
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={open && options[active] ? `${listId}-${options[active].id}` : undefined}
+            aria-describedby={describedBy}
             className="pl-11"
             placeholder={full ? `Maximum ${max} subjects` : 'Search subjects, e.g. Physics'}
             disabled={full}

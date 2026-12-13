@@ -62,7 +62,17 @@ export default function ForgotPasswordPage() {
       <p className="mt-1 text-muted">Enter your email and we’ll send you a link to choose a new one.</p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
         <FormField label="Email" htmlFor="email" error={errors.email?.message} required>
-          <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" autoFocus invalid={!!errors.email} {...register('email')} />
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            autoFocus
+            invalid={!!errors.email}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            {...register('email')}
+          />
         </FormField>
         <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
           Send reset link

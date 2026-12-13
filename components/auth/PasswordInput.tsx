@@ -32,7 +32,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, Props>(function 
           ref={ref}
           type={visible ? 'text' : 'password'}
           className={cn('pr-12', className)}
-          aria-describedby={showStrength && meterId ? meterId : props['aria-describedby']}
+          aria-describedby={[props['aria-describedby'], showStrength && meterId].filter(Boolean).join(' ') || undefined}
           onChange={(e) => {
             setValue(e.target.value);
             onChange?.(e);

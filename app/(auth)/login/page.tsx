@@ -65,11 +65,27 @@ function LoginForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
         <FormField label="Email" htmlFor="email" error={errors.email?.message} required>
-          <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" autoFocus invalid={!!errors.email} {...register('email')} />
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            autoFocus
+            invalid={!!errors.email}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            {...register('email')}
+          />
         </FormField>
         <div className="space-y-1.5">
           <FormField label="Password" htmlFor="password" error={errors.password?.message} required>
-            <PasswordInput id="password" autoComplete="current-password" invalid={!!errors.password} {...register('password')} />
+            <PasswordInput
+              id="password"
+              autoComplete="current-password"
+              invalid={!!errors.password}
+              aria-describedby={errors.password ? 'password-error' : undefined}
+              {...register('password')}
+            />
           </FormField>
           <div className="text-right">
             <Link href="/forgot-password" className="text-sm text-primary underline-offset-4 hover:underline">
