@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CalendarClock, EyeOff, GraduationCap, MapPin, Monitor, Users } from 'lucide-react';
+import { EyeOff, GraduationCap, MapPin, Monitor, Users } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Container } from '@/components/ui/Container';
@@ -9,13 +9,14 @@ import { StarRating } from '@/components/ui/StarRating';
 import { VerifiedBadge } from '@/components/profile/VerifiedBadge';
 import { MobileBookingBar } from '@/components/profile/MobileBookingBar';
 import { ReadMore } from '@/components/profile/ReadMore';
+import { WeeklyAvailability } from '@/components/availability/WeeklyAvailability';
 import BookingPanel from '@/components/booking/BookingPanel';
 import FavoriteButton from '@/components/search/FavoriteButton';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
 import { getCurrentUser } from '@/lib/auth';
 import { formatMoney, levelLabel, modeLabel } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
-import type { TutorDirectoryRow, TutorProfile, VerificationStatus } from '@/lib/types';
+import type { AvailabilitySlot, TutorDirectoryRow, TutorProfile, VerificationStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,55 +26,62 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * Published tutors come from the public `tutor_directory` view. An unpublished profile is only
  * shown to its owner or an admin (RLS lets only them read it), with `unpublished: true`.
  */
-const getTutor = cache(async (id: string): Promise<{ tutor: TutorDirectoryRow; unpublished: boolean } | null> => {
-  if (!UUID.test(id)) return null;
-  const supabase = createClient();
-  const { data } = await supabase.from('tutor_directory').select('*').eq('tutor_id', id).maybeSingle();
-  if (data) return { tutor: data as TutorDirectoryRow, unpublished: false };
+const getTutor = cache(
+  async (id: string): Promise<{ tutor: TutorDirectoryRow; unpublished: boolean; slots: AvailabilitySlot[] } | null> => {
+    if (!UUID.test(id)) return null;
+    const supabase = createClient();
+    const [dir, slotsRes] = await Promise.all([
+      supabase.from('tutor_directory').select('*').eq('tutor_id', id).maybeSingle(),
+      supabase.from('availability_slots').select('*').eq('tutor_id', id),
+    ]);
+    const slots = (slotsRes.data ?? []) as AvailabilitySlot[];
+    if (dir.data) return { tutor: dir.data as TutorDirectoryRow, unpublished: false, slots };
 
-  const current = await getCurrentUser();
-  if (!current || (current.user.id !== id && current.profile.role !== 'admin')) return null;
+    const current = await getCurrentUser();
+    if (!current || (current.user.id !== id && current.profile.role !== 'admin')) return null;
 
-  const [tp, prof, ver, subs, revs] = await Promise.all([
-    supabase.from('tutor_profiles').select('*').eq('tutor_id', id).maybeSingle(),
-    supabase.from('profiles').select('full_name, avatar_url').eq('id', id).maybeSingle(),
-    supabase.from('verifications').select('status').eq('tutor_id', id).maybeSingle(),
-    supabase.from('tutor_subjects').select('subject_id, subjects(name)').eq('tutor_id', id),
-    supabase.from('public_reviews').select('rating').eq('tutor_id', id),
-  ]);
-  if (!tp.data || !prof.data) return null;
-  const t = tp.data as TutorProfile;
-  const subjects = ((subs.data ?? []) as unknown as { subject_id: number; subjects: { name: string } | null }[])
-    .map((r) => ({ id: r.subject_id, name: r.subjects?.name ?? '' }))
-    .filter((s) => s.name)
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const ratings = (revs.data ?? []).map((r) => r.rating as number);
-  return {
-    unpublished: true,
-    tutor: {
-      tutor_id: t.tutor_id,
-      full_name: prof.data.full_name as string,
-      avatar_url: prof.data.avatar_url as string | null,
-      headline: t.headline,
-      bio: t.bio,
-      experience_years: t.experience_years,
-      hourly_fee: Number(t.hourly_fee),
-      currency: t.currency,
-      levels: t.levels,
-      teaching_mode: t.teaching_mode,
-      country: t.country,
-      city: t.city,
-      service_area: t.service_area,
-      timezone: t.timezone,
-      created_at: t.created_at,
-      verification_status: (ver.data?.status ?? 'unsubmitted') as VerificationStatus,
-      rating_avg: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : 0,
-      rating_count: ratings.length,
-      subjects: subjects.map((s) => s.name),
-      subject_ids: subjects.map((s) => s.id),
-    },
-  };
-});
+    const [tp, prof, ver, subs, revs] = await Promise.all([
+      supabase.from('tutor_profiles').select('*').eq('tutor_id', id).maybeSingle(),
+      supabase.from('profiles').select('full_name, avatar_url').eq('id', id).maybeSingle(),
+      supabase.from('verifications').select('status').eq('tutor_id', id).maybeSingle(),
+      supabase.from('tutor_subjects').select('subject_id, subjects(name)').eq('tutor_id', id),
+      supabase.from('public_reviews').select('rating').eq('tutor_id', id),
+    ]);
+    if (!tp.data || !prof.data) return null;
+    const t = tp.data as TutorProfile;
+    const subjects = ((subs.data ?? []) as unknown as { subject_id: number; subjects: { name: string } | null }[])
+      .map((r) => ({ id: r.subject_id, name: r.subjects?.name ?? '' }))
+      .filter((s) => s.name)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const ratings = (revs.data ?? []).map((r) => r.rating as number);
+    return {
+      unpublished: true,
+      slots,
+      tutor: {
+        tutor_id: t.tutor_id,
+        full_name: prof.data.full_name as string,
+        avatar_url: prof.data.avatar_url as string | null,
+        headline: t.headline,
+        bio: t.bio,
+        experience_years: t.experience_years,
+        hourly_fee: Number(t.hourly_fee),
+        currency: t.currency,
+        levels: t.levels,
+        teaching_mode: t.teaching_mode,
+        country: t.country,
+        city: t.city,
+        service_area: t.service_area,
+        timezone: t.timezone,
+        created_at: t.created_at,
+        verification_status: (ver.data?.status ?? 'unsubmitted') as VerificationStatus,
+        rating_avg: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : 0,
+        rating_count: ratings.length,
+        subjects: subjects.map((s) => s.name),
+        subject_ids: subjects.map((s) => s.id),
+      },
+    };
+  },
+);
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const found = await getTutor(params.id);
@@ -110,7 +118,7 @@ function ModeIcon({ mode }: { mode: TutorDirectoryRow['teaching_mode'] }) {
 export default async function TutorPublicPage({ params }: { params: { id: string } }) {
   const found = await getTutor(params.id);
   if (!found) notFound();
-  const { tutor, unpublished } = found;
+  const { tutor, unpublished, slots } = found;
   const fee = formatMoney(tutor.hourly_fee, tutor.currency);
   const place =
     tutor.teaching_mode !== 'online' && tutor.service_area
@@ -204,11 +212,7 @@ export default async function TutorPublicPage({ params }: { params: { id: string
             <h2 id="availability-heading" className="font-display text-2xl text-ink">
               Weekly availability
             </h2>
-            {/* Replaced by the WeeklyAvailability summary in S6. */}
-            <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-6 text-sm text-muted">
-              <CalendarClock className="h-5 w-5 text-primary" aria-hidden />
-              Availability coming soon. Request a lesson to see open times.
-            </div>
+            <WeeklyAvailability slots={slots} timezone={tutor.timezone} />
           </section>
 
           <ReviewsSection tutorId={tutor.tutor_id} />
